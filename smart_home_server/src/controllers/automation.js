@@ -571,7 +571,7 @@ const saveAutomation = async (req, res, next) => {
                     deviceId,
                     {
                         profileVersion,
-                        relayChannelsMQTT,
+                        relayChannels: relayChannelsMQTT,
                         daysOnWeek: days,
                         timeOn: timeOn ? timeOn.slice(0, 5) : null,
                         timeOff: timeOff ? timeOff.slice(0, 5) : null,

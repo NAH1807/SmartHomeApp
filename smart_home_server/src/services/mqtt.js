@@ -1,7 +1,7 @@
 const mqtt = require('mqtt');
 const { pool } = require('../config/database');
 
-const MQTT_HOST = process.env.MQTT_HOST || '100.127.206.76';
+const MQTT_HOST = process.env.MQTT_HOST || '100.126.131.94';
 const MQTT_PORT = Number(process.env.MQTT_PORT || 1883);
 
 const TOPICS = {
@@ -630,6 +630,7 @@ function normalizeRelayDays(days) {
 function normalizeMotion(motion = {}, isRelay = false) {
     const holdSeconds = Number(motion.hold_seconds);
     const cooldownSeconds = Number(motion.cooldown_seconds);
+    const enabled = motion.enabled === true || motion.enabled === 1 || motion.enabled === '1';
     const result = {
         hold_seconds:
             Number.isInteger(holdSeconds) && holdSeconds > 0
@@ -643,7 +644,7 @@ function normalizeMotion(motion = {}, isRelay = false) {
     };
 
     if (isRelay) {
-        result.configured = motion.enabled
+        result.enabled = enabled;
     } else {
         result.enabled = motion.enabled
     }
@@ -719,7 +720,17 @@ async function publishRelayProfile(deviceId, profile) {
                 item.motion || {},
                 true,
             );
-            const motionMode = (motion.enabled === true && selected === 'schedule') ? 'schedule_motion' : 'manual';
+            
+            if (motion.enabled === true && selected === true){
+                motionMode = 'schedule_motion';
+            }else if (motion.enabled === false && selected === true){
+                motionMode = 'schedule';
+            }else if (motion.enabled === true && selected === false){
+                motionMode = 'motion';
+            }else{
+                motionMode = 'manual';
+            }
+            
             channels.push({
                 name: item.name || `Relay ${id}`,
                 room: item.room || '',

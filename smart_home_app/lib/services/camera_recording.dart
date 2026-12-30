@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 /// Chịu trách nhiệm giao tiếp HTTP với Camera Recording Service.
 class CameraRecordingService {
   CameraRecordingService({
-    this.baseUrl = 'http://192.168.1.130:8765',
+    this.baseUrl = 'http://10.226.226.93:8765',
     http.Client? client,
   }) : _client = client ?? http.Client();
 
